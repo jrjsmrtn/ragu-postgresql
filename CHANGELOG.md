@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pinned glibc version, so apt exited 100. The glibc set moves to deb13u6.
 - **Base digest label corrected.** `org.opencontainers.image.base.digest` still named the
   previous base image; it now matches the digest in `FROM`.
+- **`test/pgtap.sh` can no longer miss a failed assertion.** It piped the output into
+  `grep -q` under `pipefail`, so an early match could make the pipeline report failure
+  and the script carry on to report success.
+
+### Changed
+
+- CI lints shell scripts with shellcheck 0.12.0, pinned by version and checksum,
+  instead of the version the runner provides.
 
 ### Security
 

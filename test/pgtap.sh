@@ -67,7 +67,7 @@ out="$(
 
 echo "$out" | grep -E '^(ok|not ok|[0-9]+\.\.[0-9]+)' || true
 
-if echo "$out" | grep -q '^not ok'; then
+if grep -q '^not ok' <<<"$out"; then
   echo "!! pgTAP FAILED"
   echo "$out"
   exit 1
