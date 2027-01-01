@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CI also runs weekly (and on demand), so a removed Debian pin or a newly fixable
+  CVE is noticed without waiting for a push. Scheduled runs test `main`.
+- CI runs the shared pgTAP suite against the image it builds.
+- `test/check-base-label.sh`, run in CI, fails when the base-image labels do not
+  match `FROM`.
+
 ## [0.3.3] - 2027-01-01
 
 ### Fixed
