@@ -86,13 +86,14 @@ jobs:
             sbom.cdx.json
           if-no-files-found: ignore
 
-  # Publish only on v* tags, after lint + build-scan pass. Builds multi-arch
+  # Publish only when a v* tag is pushed (not on a manual run of that tag, which
+  # would overwrite the release and `latest`), after lint + build-scan pass. Builds multi-arch
   # (amd64 + arm64 via QEMU), pushes to GHCR, and signs the image with cosign
   # keyless (OIDC — no key to manage). NOTE: the GHCR package may default to
   # private on first push; set it public in the repo's package settings.
   publish:
     needs: [lint, build-scan]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
