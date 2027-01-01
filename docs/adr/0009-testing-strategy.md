@@ -67,6 +67,9 @@ until a shared repo exists; and the assertions run against a **fixture** schema 
 repo builds, not an application schema it ships (an honest asymmetry vs the sibling,
 whose `createDb` provides the real schema).
 
+**Update, 2027-01-01**: `test/pgtap.sh` now runs in CI, after the smoke test, on every
+push, pull request and weekly run. The other limits above still hold.
+
 ## References
 
 - `test/pgtap.sh`, `test/sql/` — the runner, the shared suite, the fixture

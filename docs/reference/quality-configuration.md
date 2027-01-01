@@ -60,9 +60,15 @@ hadolint binary or ensure Podman can pull the image.
 GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR to `main`/`develop`
 (and `v*` tags), weekly on `main`, and on demand, on amd64 runners:
 
-- **lint** — hadolint, `test/check-base-label.sh`, shellcheck, dprint, gitleaks.
+- **lint** — hadolint, `test/check-base-label.sh`, `scripts/check-action-pins.sh`,
+  shellcheck, shfmt, dprint, gitleaks.
 - **build-scan** — `build.sh` → `test/smoke-test.sh` → `test/pgtap.sh` → `test/scan.sh`
   (syft SBOM + grype gate). Same scripts as local, so CI ≡ local.
+
+Actions are pinned by commit SHA with the exact version in a comment; Dependabot
+updates them. The tools in `ci.yml` (shellcheck, shfmt, dprint, syft, grype) are pinned
+by version and sha256 and **must be bumped by hand**: change the version and take the
+digest GitHub lists for the release asset.
 
 ## Validation Checklist
 

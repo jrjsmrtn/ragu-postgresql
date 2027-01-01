@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI runs the shared pgTAP suite against the image it builds.
 - `test/check-base-label.sh`, run in CI, fails when the base-image labels do not
   match `FROM`.
+- CI checks shell formatting with shfmt, as the quality docs already said it did.
+- `scripts/check-action-pins.sh`, run in CI, fails when an action is not pinned to a
+  commit SHA or its version comment is not the tag that SHA belongs to.
+
+### Security
+
+- Everything the CI workflow names directly is pinned: actions by commit SHA, and
+  shellcheck, shfmt, dprint, syft and grype by version and checksum
+  (`scripts/install-ci-tool.sh`). syft, grype and dprint were installed by piping a
+  remote script into a shell.
 
 ## [0.3.3] - 2027-01-01
 
