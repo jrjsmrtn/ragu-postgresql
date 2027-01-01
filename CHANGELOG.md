@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   image's AGE version.
 - **Apt security pins refreshed.** The image no longer built: Debian had removed the
   pinned glibc version, so apt exited 100. The glibc set moves to deb13u6.
+- **Base digest label corrected.** `org.opencontainers.image.base.digest` still named the
+  previous base image; it now matches the digest in `FROM`.
 
 ### Security
 
