@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2027-01-01
+
+### Fixed
+
+- **Apache AGE upgrade scripts are now shipped.** The base image installs only the
+  fresh-install script, so `ALTER EXTENSION age UPDATE` on an existing database failed
+  with "no update path", and meanwhile the new library ran against the old catalog and
+  broke queries on existing graphs (seen moving 1.7.0 to 1.8.0). The image now copies
+  the `age--X.Y.Z--X.Y.Z.sql` upgrade scripts from the matching AGE source tag
+  (`AGE_TAG`, `AGE_VERSION`). The build fails if that tag does not match the base
+  image's AGE version.
+- **Apt security pins refreshed.** The image no longer built: Debian had removed the
+  pinned glibc version, so apt exited 100. The glibc set moves to deb13u6.
+- **Base digest label corrected.** `org.opencontainers.image.base.digest` still named the
+  previous base image; it now matches the digest in `FROM`.
+- **`test/pgtap.sh` can no longer miss a failed assertion.** It piped the output into
+  `grep -q` under `pipefail`, so an early match could make the pipeline report failure
+  and the script carry on to report success.
+
+### Changed
+
+- CI lints shell scripts with shellcheck 0.12.0, pinned by version and checksum,
+  instead of the version the runner provides.
+
+### Security
+
+- Moved the krb5 set to deb13u2, a Debian security update.
+- Pinned the five packages grype newly reported with a fixable High finding: `apt`,
+  `libapt-pkg7.0`, `zlib1g`, `login.defs` and `passwd`.
+
 ## [0.3.2] - 2026-10-26
 
 ### Fixed

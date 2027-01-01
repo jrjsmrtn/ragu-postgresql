@@ -28,11 +28,13 @@ FROM apache/age:release_PG18_1.8.0@sha256:47a0b054c3663a3e64a25fc0c5a982f1b58348
 #   - libgnutls30t64 → deb13u4: CVE-2026-42010, CVE-2026-33845 (Critical),
 #     CVE-2026-42009/5260/3833/33846 (High)
 #   - libcap2 → deb13u1+b3: CVE-2026-4878 (High)
-#   - glibc set (libc6/libc-bin/libc-l10n/locales) → deb13u4 (was deb13u3): CVE-2026-0915,
+#   - glibc set (libc6/libc-bin/libc-l10n/locales) → deb13u6 (was deb13u4): CVE-2026-136270,
+#     CVE-2026-84243, CVE-2026-115819 and others in the Debian changelog; earlier: CVE-2026-0915,
 #     CVE-2026-0861, CVE-2026-4046, CVE-2026-4437, CVE-2025-15281 (High),
 #     CVE-2026-4438 (Medium). Co-versioned, so all four move together.
 #   - krb5 runtime (libgssapi-krb5-2/libk5crypto3/libkrb5-3/libkrb5support0)
-#     → deb13u1: CVE-2026-40355, CVE-2026-40356 (High)
+#     → deb13u2 (was deb13u1): CVE-2026-107364, CVE-2026-71199, CVE-2026-71200 and others
+#     in the Debian changelog; earlier: CVE-2026-40355, CVE-2026-40356 (High)
 #   - libsystemd0/libudev1 → 257.13-1~deb13u1: CVE-2026-4105, CVE-2026-40225,
 #     CVE-2026-29111, CVE-2026-40226 (Medium)
 #   - libgcrypt20 → deb13u1: CVE-2026-41989 (Medium)
@@ -48,19 +50,23 @@ FROM apache/age:release_PG18_1.8.0@sha256:47a0b054c3663a3e64a25fc0c5a982f1b58348
 #     CVE-2026-89161, CVE-2026-103111 (High)
 #   - gzip → deb13u1: CVE-2026-41992 (High)
 #   - libtasn1-6 → deb13u1: CVE-2025-13151 (High)
+#   - apt/libapt-pkg7.0 → 3.0.4: CVE-2026-109518 (High). Co-versioned.
+#   - zlib1g → deb13u1: CVE-2026-85091 (High), CVE-2026-27171 (Medium)
+#   - login.defs/passwd → 4.17.5-0+deb13u1: CVE-2026-150246 (High),
+#     CVE-2026-135901 (Medium). Co-versioned.
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends --only-upgrade \
         libgnutls30t64=3.8.9-3+deb13u4 \
         libcap2=1:2.75-10+deb13u1+b3 \
-        libc6=2.41-12+deb13u4 \
-        libc-bin=2.41-12+deb13u4 \
-        libc-l10n=2.41-12+deb13u4 \
-        locales=2.41-12+deb13u4 \
-        libgssapi-krb5-2=1.21.3-5+deb13u1 \
-        libk5crypto3=1.21.3-5+deb13u1 \
-        libkrb5-3=1.21.3-5+deb13u1 \
-        libkrb5support0=1.21.3-5+deb13u1 \
+        libc6=2.41-12+deb13u6 \
+        libc-bin=2.41-12+deb13u6 \
+        libc-l10n=2.41-12+deb13u6 \
+        locales=2.41-12+deb13u6 \
+        libgssapi-krb5-2=1.21.3-5+deb13u2 \
+        libk5crypto3=1.21.3-5+deb13u2 \
+        libkrb5-3=1.21.3-5+deb13u2 \
+        libkrb5support0=1.21.3-5+deb13u2 \
         libsystemd0=257.13-1~deb13u1 \
         libudev1=257.13-1~deb13u1 \
         libgcrypt20=1.11.0-7+deb13u1 \
@@ -81,7 +87,50 @@ RUN set -eux; \
         libpcre2-8-0=10.46-1~deb13u3 \
         gzip=1.13-1+deb13u1 \
         libtasn1-6=4.20.0-2+deb13u1 \
+        apt=3.0.4 \
+        libapt-pkg7.0=3.0.4 \
+        zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+        login.defs=1:4.17.5-0+deb13u1 \
+        passwd=1:4.17.5-0+deb13u1 \
         sed=4.9-2+deb13u1; \
+    rm -rf /var/lib/apt/lists/*
+
+# Apache AGE upgrade scripts. The base image installs only the fresh-install script
+# (age--<version>.sql), so `ALTER EXTENSION age UPDATE` on an existing database fails
+# with "no update path" — and until it is run the new library sits on the old catalog,
+# which breaks queries on existing graphs (seen moving 1.7.0 to 1.8.0). Copy the
+# upgrade scripts from the matching AGE source tag. Only numeric
+# age--X.Y.Z--X.Y.Z.sql files are copied: the tag also carries a placeholder template,
+# age--<current>--y.y.y.sql, which must not be installed.
+# Keep AGE_TAG and AGE_VERSION in step with the FROM line above. The layer fails the
+# build when the tag does not match the base image's installed AGE version, or carries
+# no script that upgrades to it, so a base-image bump cannot silently skip this.
+ARG AGE_TAG=PG18/v1.8.0-rc0
+ARG AGE_VERSION=1.8.0
+# PG_MAJOR comes from the base image's ENV.
+# DL3003 (use WORKDIR): a `cd` inside this single build+cleanup RUN is clearer
+#   than a WORKDIR we would immediately tear down.
+# DL3008 (pin apt versions): build-only git, purged in this same layer.
+# hadolint ignore=DL3003,DL3008
+RUN set -eux; \
+    ext="/usr/share/postgresql/${PG_MAJOR}/extension"; \
+    installed="$(sed -n "s/^default_version = '\(.*\)'$/\1/p" "${ext}/age.control")"; \
+    test "${installed}" = "${AGE_VERSION}"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends git ca-certificates; \
+    git clone --branch "${AGE_TAG}" --depth 1 \
+        https://github.com/apache/age.git /tmp/age; \
+    cd /tmp/age; \
+    n=0; \
+    for f in age--[0-9]*.[0-9]*.[0-9]*--[0-9]*.[0-9]*.[0-9]*.sql; do \
+        install -m 0644 "$f" "${ext}/$f"; \
+        n=$((n + 1)); \
+    done; \
+    test "${n}" -gt 0; \
+    ls "${ext}"/age--*--"${AGE_VERSION}".sql; \
+    cd /; \
+    rm -rf /tmp/age; \
+    apt-get purge -y --auto-remove git; \
     rm -rf /var/lib/apt/lists/*
 
 # Pin pgvector to a release that supports PG18 and includes the
@@ -231,7 +280,7 @@ LABEL org.opencontainers.image.title="Ragù PostgreSQL" \
       org.opencontainers.image.licenses="Apache-2.0 AND PostgreSQL AND MIT" \
       org.opencontainers.image.source="https://github.com/jrjsmrtn/ragu-postgresql" \
       org.opencontainers.image.base.name="docker.io/apache/age:release_PG18_1.8.0" \
-      org.opencontainers.image.base.digest="sha256:e7de1717e487dac7c1be93a1cd5360a2cf07ff4170342c2af2ac4713c21baf00" \
+      org.opencontainers.image.base.digest="sha256:47a0b054c3663a3e64a25fc0c5a982f1b58348019274b326a691cdf77f78eb58" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.created="${CREATED}"
