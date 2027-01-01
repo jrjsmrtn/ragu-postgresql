@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the `age--X.Y.Z--X.Y.Z.sql` upgrade scripts from the matching AGE source tag
   (`AGE_TAG`, `AGE_VERSION`). The build fails if that tag does not match the base
   image's AGE version.
+- **Apt security pins refreshed.** The image no longer built: Debian had removed the
+  pinned glibc version, so apt exited 100. The glibc set moves to deb13u6.
+
+### Security
+
+- Moved the krb5 set to deb13u2, a Debian security update.
+- Pinned the five packages grype newly reported with a fixable High finding: `apt`,
+  `libapt-pkg7.0`, `zlib1g`, `login.defs` and `passwd`.
 
 ## [0.3.2] - 2026-10-26
 

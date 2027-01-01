@@ -28,11 +28,13 @@ FROM apache/age:release_PG18_1.8.0@sha256:47a0b054c3663a3e64a25fc0c5a982f1b58348
 #   - libgnutls30t64 → deb13u4: CVE-2026-42010, CVE-2026-33845 (Critical),
 #     CVE-2026-42009/5260/3833/33846 (High)
 #   - libcap2 → deb13u1+b3: CVE-2026-4878 (High)
-#   - glibc set (libc6/libc-bin/libc-l10n/locales) → deb13u4 (was deb13u3): CVE-2026-0915,
+#   - glibc set (libc6/libc-bin/libc-l10n/locales) → deb13u6 (was deb13u4): CVE-2026-136270,
+#     CVE-2026-84243, CVE-2026-115819 and others in the Debian changelog; earlier: CVE-2026-0915,
 #     CVE-2026-0861, CVE-2026-4046, CVE-2026-4437, CVE-2025-15281 (High),
 #     CVE-2026-4438 (Medium). Co-versioned, so all four move together.
 #   - krb5 runtime (libgssapi-krb5-2/libk5crypto3/libkrb5-3/libkrb5support0)
-#     → deb13u1: CVE-2026-40355, CVE-2026-40356 (High)
+#     → deb13u2 (was deb13u1): CVE-2026-107364, CVE-2026-71199, CVE-2026-71200 and others
+#     in the Debian changelog; earlier: CVE-2026-40355, CVE-2026-40356 (High)
 #   - libsystemd0/libudev1 → 257.13-1~deb13u1: CVE-2026-4105, CVE-2026-40225,
 #     CVE-2026-29111, CVE-2026-40226 (Medium)
 #   - libgcrypt20 → deb13u1: CVE-2026-41989 (Medium)
@@ -48,19 +50,23 @@ FROM apache/age:release_PG18_1.8.0@sha256:47a0b054c3663a3e64a25fc0c5a982f1b58348
 #     CVE-2026-89161, CVE-2026-103111 (High)
 #   - gzip → deb13u1: CVE-2026-41992 (High)
 #   - libtasn1-6 → deb13u1: CVE-2025-13151 (High)
+#   - apt/libapt-pkg7.0 → 3.0.4: CVE-2026-109518 (High). Co-versioned.
+#   - zlib1g → deb13u1: CVE-2026-85091 (High), CVE-2026-27171 (Medium)
+#   - login.defs/passwd → 4.17.5-0+deb13u1: CVE-2026-150246 (High),
+#     CVE-2026-135901 (Medium). Co-versioned.
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends --only-upgrade \
         libgnutls30t64=3.8.9-3+deb13u4 \
         libcap2=1:2.75-10+deb13u1+b3 \
-        libc6=2.41-12+deb13u4 \
-        libc-bin=2.41-12+deb13u4 \
-        libc-l10n=2.41-12+deb13u4 \
-        locales=2.41-12+deb13u4 \
-        libgssapi-krb5-2=1.21.3-5+deb13u1 \
-        libk5crypto3=1.21.3-5+deb13u1 \
-        libkrb5-3=1.21.3-5+deb13u1 \
-        libkrb5support0=1.21.3-5+deb13u1 \
+        libc6=2.41-12+deb13u6 \
+        libc-bin=2.41-12+deb13u6 \
+        libc-l10n=2.41-12+deb13u6 \
+        locales=2.41-12+deb13u6 \
+        libgssapi-krb5-2=1.21.3-5+deb13u2 \
+        libk5crypto3=1.21.3-5+deb13u2 \
+        libkrb5-3=1.21.3-5+deb13u2 \
+        libkrb5support0=1.21.3-5+deb13u2 \
         libsystemd0=257.13-1~deb13u1 \
         libudev1=257.13-1~deb13u1 \
         libgcrypt20=1.11.0-7+deb13u1 \
@@ -81,6 +87,11 @@ RUN set -eux; \
         libpcre2-8-0=10.46-1~deb13u3 \
         gzip=1.13-1+deb13u1 \
         libtasn1-6=4.20.0-2+deb13u1 \
+        apt=3.0.4 \
+        libapt-pkg7.0=3.0.4 \
+        zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+        login.defs=1:4.17.5-0+deb13u1 \
+        passwd=1:4.17.5-0+deb13u1 \
         sed=4.9-2+deb13u1; \
     rm -rf /var/lib/apt/lists/*
 
