@@ -19,16 +19,18 @@ Enforced via `.editorconfig`. `shfmt` reads `.editorconfig` for shell indent.
 
 ## Quality Checks by Stage
 
-| Check              | Pre-commit | Pre-push | CI  | Tool             | Notes                        |
-| ------------------ | ---------- | -------- | --- | ---------------- | ---------------------------- |
-| Secret scan        | Yes        | -        | Yes | gitleaks         | `protect --staged`           |
-| Markdown format    | Yes        | -        | Yes | dprint           | `dprint check`               |
-| Shell format       | Yes        | -        | Yes | shfmt            | `shfmt --diff`               |
-| Shell lint         | -          | Yes      | Yes | shellcheck       |                              |
-| Dockerfile lint    | -          | Yes      | Yes | hadolint         | see note below               |
-| Build + smoke test | -          | -        | Yes | podman/container | run manually pre-release     |
-| SBOM + vuln scan   | -          | -        | Yes | syft + grype     | `test/scan.sh`; see ADR-0006 |
-| `.deb` + base pin  | build-time | -        | -   | sha256 / digest  | enforced during build        |
+| Check              | Pre-commit | Pre-push | CI  | Tool             | Notes                         |
+| ------------------ | ---------- | -------- | --- | ---------------- | ----------------------------- |
+| Secret scan        | Yes        | -        | Yes | gitleaks         | `protect --staged`            |
+| Markdown format    | Yes        | -        | Yes | dprint           | `dprint check`                |
+| Shell format       | Yes        | -        | Yes | shfmt            | `shfmt --diff`                |
+| Shell lint         | -          | Yes      | Yes | shellcheck       |                               |
+| Dockerfile lint    | -          | Yes      | Yes | hadolint         | see note below                |
+| Base-image labels  | -          | -        | Yes | bash             | `test/check-base-label.sh`    |
+| Build + smoke test | -          | -        | Yes | podman/container | run manually pre-release      |
+| pgTAP suite        | -          | -        | Yes | pgTAP            | `test/pgtap.sh`; see ADR-0009 |
+| SBOM + vuln scan   | -          | -        | Yes | syft + grype     | `test/scan.sh`; see ADR-0006  |
+| `.deb` + base pin  | build-time | -        | -   | sha256 / digest  | enforced during build         |
 
 There is no application runtime to unit-test; the deliverable is the image, so
 the functional gate is `test/smoke-test.sh` under both Podman and Apple
@@ -56,10 +58,10 @@ hadolint binary or ensure Podman can pull the image.
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR to `main`/`develop`
-(and `v*` tags), on amd64 runners:
+(and `v*` tags), weekly on `main`, and on demand, on amd64 runners:
 
-- **lint** — hadolint, shellcheck, dprint, gitleaks (mirrors the hooks).
-- **build-scan** — `build.sh` → `test/smoke-test.sh` → `test/scan.sh`
+- **lint** — hadolint, `test/check-base-label.sh`, shellcheck, dprint, gitleaks.
+- **build-scan** — `build.sh` → `test/smoke-test.sh` → `test/pgtap.sh` → `test/scan.sh`
   (syft SBOM + grype gate). Same scripts as local, so CI ≡ local.
 
 ## Validation Checklist
